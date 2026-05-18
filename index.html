@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Word Adventure + Stickers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #120024;
+            background-image: radial-gradient(#2e0854 20%, transparent 20%), radial-gradient(#3b0a66 20%, transparent 20%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 420px;
+            height: 95vh;
+            background: #1a0033;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 20px rgba(147, 51, 234, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 2px solid #4a157d;
+        }
+
+        /* WhatsApp Top Header */
+        .whatsapp-header {
+            background: #310a5d;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            border-bottom: 1px solid #4a157d;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #a855f7, #6b21a8);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 5px;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .level-badge {
+            background: #7c3aed;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 0 8px #7c3aed;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #140029;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        /* Chat Bubbles */
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14.5px;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        /* Sticker Bubble Specific Design */
+        .sticker-msg {
+            background: transparent !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
+
+        .sticker-bubble {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+            font-size: 13px;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .sticker-bubble .emoji {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .incoming {
+            background: #2d0c54;
+            color: #f3e8ff;
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+            border-left: 3px solid #a855f7;
+        }
+
+        .outgoing {
+            background: #6b21a8;
+            color: white;
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .system-msg {
+            background: rgba(124, 58, 237, 0.2);
+            color: #d8b4fe;
+            align-self: center;
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .hint-text {
+            color: #c084fc;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 18px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Funny Stickers Tray Panel */
+        .stickers-tray {
+            background: #20043c;
+            padding: 8px 12px;
+            border-top: 1px solid #4a157d;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .stickers-tray::-webkit-scrollbar {
+            height: 4px;
+        }
+        .stickers-tray::-webkit-scrollbar-thumb {
+            background: #6b21a8;
+            border-radius: 10px;
+        }
+
+        .sticker-item {
+            background: #140029;
+            border: 1px solid #7c3aed;
+            padding: 6px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 75px;
+            transition: 0.2s;
+        }
+
+        .sticker-item:hover {
+            background: #310a5d;
+            transform: scale(1.05);
+            box-shadow: 0 0 8px #a855f7;
+        }
+
+        .sticker-item span {
+            font-size: 20px;
+        }
+
+        .sticker-item label {
+            font-size: 9px;
+            color: #d8b4fe;
+            cursor: pointer;
+            margin-top: 3px;
+            font-weight: bold;
+        }
+
+        /* Input Area */
+        .input-container {
+            background: #240644;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-container input {
+            flex: 1;
+            background: #140029;
+            border: 1px solid #6b21a8;
+            padding: 12px 16px;
+            border-radius: 25px;
+            color: white;
+            outline: none;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .input-container input:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
+        }
+
+        .send-btn {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.2s;
+            box-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+        }
+
+        .send-btn:hover {
+            background: #a855f7;
+        }
+
+        .send-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+            transform: translateX(2px);
+        }
+
+        .chat-area::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-area::-webkit-scrollbar-thumb {
+            background: #4a157d;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <!-- Header -->
+    <div class="whatsapp-header">
+        <div class="user-info">
+            <div class="avatar">🤖</div>
+            <div>
+                <h4 style="margin-bottom: 2px;">Word Master Bot<span class="status-dot"></span></h4>
+                <span style="font-size: 11px; color: #c084fc;">Online | Learning Mode</span>
+            </div>
+        </div>
+        <div class="level-badge" id="levelDisplay">Level 1/100</div>
+    </div>
+
+    <!-- Chat Screens -->
+    <div class="chat-area" id="chatArea">
+        <div class="system-msg">🔒 Messages are end-to-end encrypted. Tap to learn word definitions.</div>
+        <div class="incoming message">
+            Hello! 👋 Welcome to WhatsApp Word Quest! Ismein 100 levels hain. Niche diye gaye funny stickers tray se aap stickers bhi bhej sakte hain! Let's Start!
+        </div>
+    </div>
+
+    <!-- Funny Stickers Tray Area -->
+    <div class="stickers-tray">
+        <div class="sticker-item" onclick="sendSticker('🤯', 'Dimagh Fat Gaya!')">
+            <span>🤯</span><label>Dimaagh Fat Gaya</label>
+        </div>
+        <div class="sticker-item" onclick="sendSticker('🧐', 'Cheating Karta Hai?')">
+            <span>🧐</span><label>Cheating Ki?</label>
+        </div>
+        <div class="sticker-item" onclick="sendSticker('😎', 'Apun Hi Bhagwan Hai')">
+            <span>😎</span><label>Pro Player</label>
+        </div>
+        <div class="sticker-item" onclick="sendSticker('😭', 'Mujhe Ghar Jaana Hai')">
+            <span>😭</span><label>Boht Hard Hai</label>
+        </div>
+        <div class="sticker-item" onclick="sendSticker('🤫', 'Bata Na Bhai Answer!')">
+            <span>🤫</span><label>Answer Bata</label>
+        </div>
+        <div class="sticker-item" onclick="sendSticker('🥳', 'Party Sharty Karenge!')">
+            <span>🥳</span><label>Party Time</label>
+        </div>
+        <div class="sticker-item" onclick="sendSticker('🤡', 'Kya Mazaak Hai Yeh!')">
+            <span>🤡</span><label>Clown Moment</label>
+        </div>
+    </div>
+
+    <!-- Input Box -->
+    <div class="input-container">
+        <input type="text" id="userInput" placeholder="Type your answer here..." autocomplete="off">
+        <button class="send-btn" id="sendBtn">
+            <svg viewBox="0 0 24 24"><path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/></svg>
+        </button>
+    </div>
+</div>
+
+<script>
+    // 100 Levels Blueprint Data Generation
+    const categories = ["FRUITS", "ANIMALS", "COUNTRIES", "VEGETABLES", "COLORS", "SPORTS", "CARS", "TECH WORDS"];
+    const rawWords = {
+        FRUITS: ["APPLE", "BANANA", "MANGO", "ORANGE", "GRAPES", "PAPAYA", "CHERRY", "PEACH", "MELON", "KIWI", "BERRY", "LEMON", "GUAVA", "PLUM", "FIGS"],
+        ANIMALS: ["LION", "TIGER", "ZEBRA", "HORSE", "CAMEL", "MONKEY", "RABBIT", "DONKEY", "PANDA", "GIRAFFE", "ELEPHANT", "CHEETAH", "LEOPARD", "KANGAROO", "DEER"],
+        COUNTRIES: ["PAKISTAN", "CHINA", "JAPAN", "TURKEY", "EGYPT", "IRAN", "BRAZIL", "CANADA", "FRANCE", "GERMANY", "SPAIN", "ITALY", "RUSSIA", "OMAN"],
+        VEGETABLES: ["POTATO", "TOMATO", "ONION", "CARROT", "RADISH", "GARLIC", "GINGER", "CHILLI", "SPINACH", "CORN", "PEAS", "BEANS"],
+        COLORS: ["PURPLE", "BLACK", "WHITE", "YELLOW", "ORANGE", "VIOLET", "INDIGO", "SILVER", "GOLDEN", "MAROON", "CYAN", "MAGENTA"],
+        SPORTS: ["CRICKET", "FOOTBALL", "HOCKEY", "TENNIS", "CHESS", "BOXING", "LUDO", "SQUASH", "BADMINTON", "RUNNING"],
+        TECH_WORDS: ["LAPTOP", "GOOGLE", "ROBOT", "INTERNET", "CODING", "SOFTWARE", "AIROOO", "WEBSITE", "CYBER", "QUANTUM", "ROUTER", "DISPLAY"]
+    };
+
+    let gameLevels = [];
+    let keys = Object.keys(rawWords);
+
+    for (let i = 1; i <= 100; i++) {
+        let catKey = keys[i % keys.length];
+        let wordPool = rawWords[catKey];
+        let selectWord = wordPool[i % wordPool.length];
+        
+        if(i > 80) {
+            selectWord = rawWords["TECH_WORDS"][i % rawWords["TECH_WORDS"].length];
+        } else if(i > 40 && i <= 80) {
+            selectWord = rawWords["COUNTRIES"][i % rawWords["COUNTRIES"].length] || rawWords["SPORTS"][i % rawWords["SPORTS"].length];
+        }
+
+        let hint = "";
+        let len = selectWord.length;
+        if(i <= 30) { 
+            hint = selectWord[0] + " _ ".repeat(len-2) + selectWord[len-1];
+        } else if(i <= 70) {
+            hint = selectWord[0] + " _ ".repeat(len-1);
+        } else {
+            hint = "_ ".repeat(len);
+        }
+
+        gameLevels.push({
+            level: i,
+            category: catKey.replace("_", " "),
+            word: selectWord,
+            hint: hint.trim()
+        });
+    }
+
+    let currentLevelIndex = 0;
+    const chatArea = document.getElementById('chatArea');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const levelDisplay = document.getElementById('levelDisplay');
+
+    function appendMessage(text, side, isHint = false, isSticker = false) {
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('message', side);
+        
+        if (isSticker) {
+            msgDiv.classList.add('sticker-msg');
+            msgDiv.innerHTML = text;
+        } else if (isHint) {
+            msgDiv.innerHTML = text;
+        } else {
+            msgDiv.innerText = text;
+        }
+        
+        chatArea.appendChild(msgDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    // New Function to trigger Custom Stickers
+    function sendSticker(emoji, text) {
+        let stickerHTML = `<div class="sticker-bubble"><span class="emoji">${emoji}</span><b>${text}</b></div>`;
+        appendMessage(stickerHTML, 'outgoing', false, true);
+
+        // Funny Bot Automated Responses to Stickers
+        setTimeout(() => {
+            if(emoji === '🤫') {
+                appendMessage("Arre! Cheating nahi, khud se dimaagh lagao! 😜", 'incoming');
+            } else if (emoji === '😭') {
+                appendMessage("Himmat mat haro! Aap bohot kareeb hain! 💪", 'incoming');
+            } else if (emoji === '🤯') {
+                appendMessage("Haha! Agla level isse bhi zyada dimaagh ghumane wala hai! 🧠⚡", 'incoming');
+            } else {
+                appendMessage("Nice sticker! Btw, answer kya hai is level ka? 🤔", 'incoming');
+            }
+        }, 1000);
+    }
+
+    function loadLevel() {
+        if(currentLevelIndex >= 100) {
+            appendMessage("🎉 CONGRATULATIONS! Aapne saare 100 levels paar kar liye hain! You are the ultimate Word Master! 🏆", 'incoming');
+            return;
+        }
+
+        let lvlData = gameLevels[currentLevelIndex];
+        levelDisplay.innerText = `Level ${lvlData.level}/100`;
+
+        let diffTag = "🟢 Easy";
+        if(lvlData.level > 30 && lvlData.level <= 70) diffTag = "🟡 Medium";
+        if(lvlData.level > 70) diffTag = "🔴 Hard";
+
+        setTimeout(() => {
+            appendMessage(`✨ *LEVEL ${lvlData.level}* (${diffTag})\nCategory: *${lvlData.category}*\nGuess the word:`, 'incoming');
+            setTimeout(() => {
+                appendMessage(`<span class="hint-text">${lvlData.hint}</span> (Letters: ${lvlData.word.length})`, 'incoming', true);
+            }, 400);
+        }, 600);
+    }
+
+    function handleSend() {
+        let text = userInput.value.trim().toUpperCase();
+        if(text === "") return;
+
+        appendMessage(userInput.value, 'outgoing');
+        userInput.value = "";
+
+        let currentCorrectWord = gameLevels[currentLevelIndex].word;
+
+        if(text === currentCorrectWord) {
+            setTimeout(() => {
+                appendMessage(`✅ Sahi Jawab! 🔥 Word tha: *${currentCorrectWord}*.`, 'incoming');
+                currentLevelIndex++;
+                
+                setTimeout(() => {
+                    const sysDiv = document.createElement('div');
+                    sysDiv.classList.add('system-msg');
+                    sysDiv.innerText = `Level ${currentLevelIndex} Cleared! Loading Next...`;
+                    chatArea.appendChild(sysDiv);
+                    loadLevel();
+                }, 500);
+
+            }, 600);
+        } else {
+            setTimeout(() => {
+                appendMessage(`❌ Galat Jawab! Try again. Stickers bhej kar rona ro sakte ho agar mushkil lag raha hai! 😂`, 'incoming');
+            }, 600);
+        }
+    }
+
+    sendBtn.addEventListener('click', handleSend);
+    userInput.addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') handleSend();
+    });
+
+    window.onload = () => {
+        loadLevel();
+    };
+</script>
+
+</body>
+</html>
